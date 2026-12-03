@@ -16,6 +16,7 @@ COPY scenes/northern-lights.v1.js /usr/share/nginx/html/scenes/northern-lights.v
 COPY scenes/elf-workshop.v1.js /usr/share/nginx/html/scenes/elf-workshop.v1.js
 COPY scenes/santa-sleigh.v1.js /usr/share/nginx/html/scenes/santa-sleigh.v1.js
 COPY scenes/nineties-lights.v1.js /usr/share/nginx/html/scenes/nineties-lights.v1.js
+COPY scenes/cozy-fireplace.v1.js /usr/share/nginx/html/scenes/cozy-fireplace.v1.js
 # Icons are copied individually like everything else here — this image ships an
 # explicit file list rather than the repo, so an icon left out of this block is
 # an icon that exists in git and 404s in production.

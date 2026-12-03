@@ -2893,6 +2893,12 @@
                 fillVerticalGradient(context, width, height, [[0, '#120c08'], [1, '#080604']]);
             }
 
+            function paintFireside(context, width, height) {
+                fillVerticalGradient(context, width, height, [
+                    [0, '#140a06'], [0.55, '#3a1c0e'], [0.85, '#6a3216'], [1, '#2a140a'],
+                ]);
+            }
+
             return {
                 leaves: createLeavesScene(),
                 candles: createMidnightCandlesScene(),
@@ -2904,6 +2910,8 @@
                 window: createScriptScene('window', 'scenes/elf-workshop.v1.js', paintWarmWorkshop),
                 sleigh: createScriptScene('sleigh', 'scenes/santa-sleigh.v1.js', paintMoonlitVillage),
                 frost: createScriptScene('frost', 'scenes/nineties-lights.v1.js', paintDarkRoom),
+                // Cozy Fireplace (source in scenes/src/). Key "snowfall" is already in the tally allowlist, so no migration.
+                snowfall: createScriptScene('snowfall', 'scenes/cozy-fireplace.v1.js', paintFireside),
             };
         })();
 
@@ -3478,6 +3486,7 @@
             { v: 'window',   label: '🧝 Elf Workshop', month: 11 },
             { v: 'sleigh',   label: '🛷 Santa\'s Sleigh', month: 11 },
             { v: 'frost',    label: '💡 90s Christmas Lights', month: 11 },
+            { v: 'snowfall', label: '🔥 Cozy Fireplace', month: 11 },
             { v: 'space',    label: '🌌 Space Explorer' },
             { v: 'ocean',    label: '🌊 Deep Ocean' },
             { v: 'cyber',    label: '🟩 Cyber Matrix' },
