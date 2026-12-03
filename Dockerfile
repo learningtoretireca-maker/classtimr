@@ -10,6 +10,9 @@ COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY index.html /usr/share/nginx/html/index.html
 COPY fonts/ /usr/share/nginx/html/fonts/
+# 3D theme files (three.js scenes), fetched only when a teacher picks the theme.
+# Only the built file ships; scenes/src/ is the source and stays out.
+COPY scenes/northern-lights.v1.js /usr/share/nginx/html/scenes/northern-lights.v1.js
 # Icons are copied individually like everything else here — this image ships an
 # explicit file list rather than the repo, so an icon left out of this block is
 # an icon that exists in git and 404s in production.

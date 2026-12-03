@@ -2827,7 +2827,62 @@
                 };
             }
 
-            return { leaves: createLeavesScene(), candles: createMidnightCandlesScene() };
+            // --- 3D scenes in their own file ---
+            // A 3D scene carries the three.js engine, so it lives in its own
+            // file and is fetched only when a teacher picks it. The file
+            // registers itself as window.TIMR_3D_SCENES[key]. Until it
+            // arrives, or if the device has no WebGL, a still picture stands in.
+            function createScriptScene(key, source, paintStandIn) {
+                let requested = false;
+                let size = null;
+                function loadedScene() {
+                    return window.TIMR_3D_SCENES && window.TIMR_3D_SCENES[key];
+                }
+                function request() {
+                    if (requested) return;
+                    requested = true;
+                    const script = document.createElement('script');
+                    script.src = source;
+                    script.async = true;
+                    script.onload = () => {
+                        const scene = loadedScene();
+                        if (!scene) return;
+                        if (size) scene.resize(size.width, size.height);
+                        // Reduced motion paints one still frame: repaint it now the scene is here.
+                        if (reduceMotion.matches && currentTheme === key) paintStaticFrame();
+                    };
+                    document.head.appendChild(script);
+                }
+                return {
+                    resize(width, height) {
+                        size = { width, height };
+                        request();
+                        const scene = loadedScene();
+                        if (scene) scene.resize(width, height);
+                    },
+                    draw(context, width, height, seconds, deltaSeconds) {
+                        const scene = loadedScene();
+                        if (scene) {
+                            scene.draw(context, width, height, seconds, deltaSeconds);
+                            return;
+                        }
+                        paintStandIn(context, width, height);
+                    },
+                };
+            }
+
+            function paintSnowyNight(context, width, height) {
+                fillVerticalGradient(context, width, height, [
+                    [0, '#0e0a26'], [0.5, '#24306f'], [0.8, '#4c5aa8'], [0.8, '#cfd0ea'], [1, '#e4e2f8'],
+                ]);
+            }
+
+            return {
+                leaves: createLeavesScene(),
+                candles: createMidnightCandlesScene(),
+                // Northern Lights (source: scenes/src/northern-lights.js).
+                aurora: createScriptScene('aurora', 'scenes/northern-lights.v1.js', paintSnowyNight),
+            };
         })();
 
         let lastSeasonalFrame = null;
@@ -3397,6 +3452,7 @@
         const THEMES = [
             { v: 'leaves',   label: '🍁 Falling Leaves',   month: 9 },
             { v: 'candles',  label: '🕯️ Midnight Candles', month: 9 },
+            { v: 'aurora',   label: '🌠 Northern Lights', month: 11 }, // key "aurora": already in the tally allowlist (no migration)
             { v: 'space',    label: '🌌 Space Explorer' },
             { v: 'ocean',    label: '🌊 Deep Ocean' },
             { v: 'cyber',    label: '🟩 Cyber Matrix' },
