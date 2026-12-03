@@ -2877,11 +2877,33 @@
                 ]);
             }
 
+            function paintWarmWorkshop(context, width, height) {
+                fillVerticalGradient(context, width, height, [
+                    [0, '#1c0d06'], [0.6, '#4a2410'], [0.78, '#6b3a1c'], [1, '#3a1e0e'],
+                ]);
+            }
+
+            function paintMoonlitVillage(context, width, height) {
+                fillVerticalGradient(context, width, height, [
+                    [0, '#0a1230'], [0.55, '#1e2f66'], [0.7, '#3a4a86'], [0.7, '#b9c2e2'], [1, '#d8def2'],
+                ]);
+            }
+
+            function paintDarkRoom(context, width, height) {
+                fillVerticalGradient(context, width, height, [[0, '#120c08'], [1, '#080604']]);
+            }
+
             return {
                 leaves: createLeavesScene(),
                 candles: createMidnightCandlesScene(),
                 // Northern Lights (source: scenes/src/northern-lights.js).
                 aurora: createScriptScene('aurora', 'scenes/northern-lights.v1.js', paintSnowyNight),
+                // Elf Workshop, Santa's Sleigh and 90s Christmas Lights (sources in scenes/src/).
+                // Their keys are names already in the tally allowlist, so no migration:
+                // "window" is the Elf Workshop and "frost" is the 90s Christmas Lights.
+                window: createScriptScene('window', 'scenes/elf-workshop.v1.js', paintWarmWorkshop),
+                sleigh: createScriptScene('sleigh', 'scenes/santa-sleigh.v1.js', paintMoonlitVillage),
+                frost: createScriptScene('frost', 'scenes/nineties-lights.v1.js', paintDarkRoom),
             };
         })();
 
@@ -3453,6 +3475,9 @@
             { v: 'leaves',   label: '🍁 Falling Leaves',   month: 9 },
             { v: 'candles',  label: '🕯️ Midnight Candles', month: 9 },
             { v: 'aurora',   label: '🌠 Northern Lights', month: 11 }, // key "aurora": already in the tally allowlist (no migration)
+            { v: 'window',   label: '🧝 Elf Workshop', month: 11 },
+            { v: 'sleigh',   label: '🛷 Santa\'s Sleigh', month: 11 },
+            { v: 'frost',    label: '💡 90s Christmas Lights', month: 11 },
             { v: 'space',    label: '🌌 Space Explorer' },
             { v: 'ocean',    label: '🌊 Deep Ocean' },
             { v: 'cyber',    label: '🟩 Cyber Matrix' },
