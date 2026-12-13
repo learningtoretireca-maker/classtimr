@@ -343,7 +343,7 @@ test.describe("Daily tallies: lists and calendar", () => {
     const { events: pageEvents, themes } = await page.evaluate(() => ({
       events: (window as any).TimrUsage.events as string[],
       // THEMES is a top-level const in the main script, out of TypeScript's sight.
-      themes: (eval("THEMES") as { v: string }[]).map((theme) => theme.v),
+      themes: (eval("THEMES") as { v: string; tally?: string }[]).map((theme) => theme.tally || theme.v),
     }));
     for (const theme of themes) expect(pageEvents).toContain(`theme-${theme}`);
     // November and December, allowed before they ship (keys from plans/monthly-src).

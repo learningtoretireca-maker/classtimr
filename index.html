@@ -70,6 +70,14 @@
             font-display: swap;
             src: url('fonts/share-tech-mono-latin.woff2') format('woff2');
         }
+        /* Fetched only when Dino Quest draws its first words. */
+        @font-face {
+            font-family: 'Press Start 2P';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: url('fonts/press-start-2p-latin.woff2') format('woff2');
+        }
         /* Tailwind utility replacements */
         *, *::before, *::after { box-sizing: border-box; }
         .fixed { position: fixed; }
@@ -493,6 +501,64 @@
         body.pop-out .noise-strip .noise-note { font-size: 0.75rem; line-height: 1.3; }
         /* The live theme moves into the pop-out behind the digits. */
         body.pop-out > :not(#bg-canvas) { position: relative; z-index: 1; }
+
+        /* Dino Quest (Themes menu). While its game screen shows, the digits sit
+           in the game's sky; section 8 sets the --arcade-* places. The same
+           rules run in the pop-out, where the digits have no timer box. */
+        body.arcade-on .timer-box, body.pop-out.arcade-on > #time-display {
+            position: fixed; left: var(--arcade-left); top: var(--arcade-top); width: var(--arcade-width);
+        }
+        body.arcade-on .timer-box {
+            height: var(--arcade-height); padding: 0; border-radius: 12px; justify-content: flex-start;
+            transition: background 0.3s ease;
+        }
+        body.arcade-on .timer-box:hover { background: none; box-shadow: none; }
+        body.arcade-on #time-display {
+            font-size: var(--arcade-font) !important; white-space: nowrap; text-align: center; transition: opacity 0.2s;
+            text-shadow: 0 0 2px #000, 0 0.036em 0 rgba(0, 0, 0, 0.75), 0 0 0.17em rgba(0, 0, 0, 0.55);
+        }
+        body.arcade-on.arcade-no-digits #time-display { opacity: 0; }
+        body.arcade-on.arcade-typing .timer-box { pointer-events: none; }
+        body.arcade-on .noise-strip-status, body.arcade-on #noise-strip-meter { display: none; }
+        body.arcade-on .noise-strip { position: fixed; bottom: 1rem; left: 50%; width: auto; margin: 0; transform: translateX(-50%); }
+        body.arcade-on .noise-strip .noise-note { background: rgba(17, 24, 39, 0.92); border-radius: 0.75rem; padding: 0.5rem 1rem; margin: 0; }
+        body.pop-out.arcade-on { justify-content: flex-end; padding-bottom: 6px; background: #000; }
+        body.pop-out.arcade-on #bg-canvas { height: calc(100% - 44px); }
+        body.pop-out.arcade-on > .noise-strip { position: fixed; bottom: 48px; }
+        #arcade-layer, body.pop-out > #arcade-layer { position: fixed; inset: 0; z-index: 15; pointer-events: none; }
+        #arcade-limit, .arcade-key { position: fixed; pointer-events: auto; background: none; border: 0; padding: 0; border-radius: 6px; cursor: pointer; }
+        #arcade-limit { cursor: ns-resize; touch-action: none; }
+        .arcade-key:hover { background: rgba(253, 224, 71, 0.18); }
+        #arcade-limit:focus-visible, .arcade-key:focus-visible { outline: 3px solid #fde047; outline-offset: -3px; }
+        #arcade-dialog {
+            width: min(30rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); padding: 1.5rem;
+            background: #111827; color: #e5e7eb; border: 1px solid #374151; border-radius: 1.5rem;
+        }
+        #arcade-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+        #arcade-dialog h2 { margin: 0 0 1rem; font-size: 1.25rem; color: #fff; }
+        #arcade-dialog label { display: block; margin-bottom: 0.25rem; font-weight: 600; }
+        #arcade-dialog p { margin: 1rem 0; font-size: 0.9375rem; line-height: 1.5; color: #d1d5db; }
+        #arcade-dialog table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+        #arcade-dialog th, #arcade-dialog td { padding: 0.3rem 0.5rem; text-align: left; border-bottom: 1px solid #374151; }
+        #arcade-dialog select, #arcade-dialog input, #arcade-dialog button {
+            min-height: 44px; padding: 0 1rem; font: inherit; color: #fff; background: #1f2937; border: 1px solid #6b7280; border-radius: 0.75rem;
+        }
+        #arcade-dialog button { font-weight: 600; cursor: pointer; }
+        #arcade-dialog button:hover { background: #374151; }
+        #arcade-dialog :is(select, input, button):focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        #arcade-intro {
+            margin: auto; width: min(27rem, calc(100vw - 2rem)); padding: 1.75rem; border: 1px solid #4b5563; border-radius: 1.5rem;
+            background: #111827; color: #e5e7eb; font-size: 1.0625rem; line-height: 1.55; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+        #arcade-intro::backdrop { background: rgba(0, 0, 0, 0.6); }
+        #arcade-intro h2 { margin: 0 0 0.6rem; font-size: 1.5rem; font-weight: 700; color: #fff; }
+        #arcade-intro p { margin: 0 0 0.75rem; }
+        #arcade-intro strong { color: #fff; }
+        #arcade-intro button { width: 100%; min-height: 48px; margin-top: 0.5rem; border: 0; border-radius: 0.75rem; background: #9333ea; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+        #arcade-intro button:hover { background: #7e22ce; }
+        #arcade-intro button:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        .arcade-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+        .arcade-row > :first-child { flex: 1 1 10rem; min-width: 0; }
         @media (prefers-reduced-motion: reduce) {
             .noise-status, .noise-seg, .noise-strip-status { transition: none; }
         }
@@ -661,6 +727,7 @@
                     </button>
                     <div id="theme-menu" class="theme-menu hidden" role="menu" aria-label="Select theme"></div>
                 </div>
+                <button id="btn-arcade-scores" type="button" hidden class="px-3 py-1.5 bg-gray-800 hover:bg-purple-600 text-white font-semibold rounded-lg text-sm transition">Dino scores</button>
                 <span class="island-divider" aria-hidden="true"></span>
                 <button id="btn-mode-noise" onclick="switchMode('noise')" aria-pressed="false" class="px-3 py-1.5 bg-gray-800 hover:bg-purple-600 text-white font-semibold rounded-lg text-sm transition">Voice level</button>
             </div>
@@ -757,12 +824,41 @@
         </div>
     </div>
 
+    <!-- Shown the first time Dino Quest is picked in this browser, then never again. -->
+    <dialog id="arcade-intro" aria-labelledby="arcade-intro-title" aria-describedby="arcade-intro-text">
+        <h2 id="arcade-intro-title">This one's a game 🕹️</h2>
+        <div id="arcade-intro-text">
+            <p>The dino plays by itself while your timer runs. <strong>The quieter your class, the better it plays.</strong></p>
+            <p>Press Start and allow the microphone. Nothing is recorded.</p>
+        </div>
+        <button id="arcade-intro-done" type="button">Got it</button>
+    </dialog>
+
+    <!-- Dino Quest's saved class scores. Opened from the control bar while the theme is on. -->
+    <dialog id="arcade-dialog" aria-labelledby="arcade-title">
+        <h2 id="arcade-title">Dino Quest scores</h2>
+        <label for="arcade-teacher">Whose classes?</label>
+        <div class="arcade-row"><select id="arcade-teacher"></select></div>
+        <form id="arcade-add">
+            <label for="arcade-new-teacher">Share this computer? Add a teacher</label>
+            <div class="arcade-row"><input id="arcade-new-teacher" type="text" maxlength="20" autocomplete="off"><button type="submit">Add</button></div>
+        </form>
+        <table>
+            <thead><tr><th scope="col">Rank</th><th scope="col">Class</th><th scope="col">Points a minute</th><th scope="col">Date</th></tr></thead>
+            <tbody id="arcade-rows"></tbody>
+        </table>
+        <p>Saved in this browser only. Use class names, never student names. The microphone only measures how loud the room is: nothing is recorded or sent.</p>
+        <div id="arcade-status" class="sr-only" role="status"></div>
+        <div class="arcade-row"><button id="arcade-clear" type="button">Clear scores</button><button id="arcade-done" type="button">Done</button></div>
+    </dialog>
+
     <!-- What Timr sends and what it never does. Same look as the other modals. -->
     <div id="privacy-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
         <div class="bg-gray-900 border border-gray-700 p-8 rounded-3xl shadow-2xl flex flex-col items-center transform scale-95 transition-transform duration-300 space-y-4" id="privacy-box" role="dialog" aria-modal="true" aria-labelledby="privacy-title" style="width: min(30rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow-y: auto">
             <h3 id="privacy-title" class="text-xl text-white font-semibold mb-2 tracking-wide">Privacy</h3>
             <p class="text-sm text-gray-300"><strong class="font-semibold text-white">Daily tallies.</strong> Each day, Timr adds one to a tally in Classhelpr's database at Supabase, in Canada (Montreal), the first time a browser opens it. It does the same the first time that browser starts a timer or the stopwatch, shows the clock, turns on the voice meter or voice bar, picks a theme, goes full screen or pops the timer out, and when a countdown reaches zero. A tally is a date, the action and a number. It holds no name, no device details and nothing about who. No cookie is set for it. Your browser remembers the date it was last counted, so Timr counts each browser once per day, week and month. That date never leaves your browser.</p>
             <p class="text-sm text-gray-300"><strong class="font-semibold text-white">The microphone's sound never leaves your computer.</strong> Timr listens in memory and never records, stores or sends it.</p>
+            <p class="text-sm text-gray-300"><strong class="font-semibold text-white">Dino Quest scores.</strong> The class names, scores and teacher names you save stay in this browser. They are never sent.</p>
             <p class="text-sm text-gray-300">Do Not Track and Global Privacy Control stop the tallies, and so does opening timr.classhelpr.com/?nocount=1.</p>
             <p class="text-sm text-gray-300"><strong class="font-semibold text-white">New in Timr.</strong> When Timr gets something new, a small card says so. Your browser remembers the last one you closed with Got it, so it doesn't come back. That never leaves your browser.</p>
             <div class="flex w-full mt-1">
@@ -1655,7 +1751,11 @@
             }
             try {
                 // Taller when the noise bar comes along, so the digits keep their size.
-                pipWindow = await documentPictureInPicture.requestWindow({ width: 340, height: noiseBarOn ? 260 : 200 });
+                // Dino Quest brings its whole screen, so it gets the widest window.
+                const size = canvas.ownerDocument.body.classList.contains('arcade-on')
+                    ? { width: 480, height: 360 }
+                    : { width: 340, height: noiseBarOn ? 260 : 200 };
+                pipWindow = await documentPictureInPicture.requestWindow(size);
             } catch (err) {
                 console.log(`Error opening the pop-out: ${err.message}`);
                 return;
@@ -1746,6 +1846,7 @@
         // characters (5 for 15:00, 8 once there are hours).
         function fitPopOutText() {
             if (!pipWindow) return;
+            if (pipWindow.document.body.classList.contains('arcade-on')) return; // Dino Quest places them
             const chars = timeDisplay.textContent.trim().length || 5;
             const byWidth = (pipWindow.innerWidth * 0.92) / (chars * 0.56);
             const showsControls = !isClockMode;
@@ -2871,6 +2972,36 @@
                 };
             }
 
+            // Dino Quest: a game, so it needs more from Timr than a picture does
+            // (section 8 hands it the timer and the Voice bar). Same rule: its
+            // file is fetched only once a teacher picks it.
+            function createArcadeScene() {
+                let requested = false;
+                let game = null;
+                function request() {
+                    if (requested) return;
+                    requested = true;
+                    const script = document.createElement('script');
+                    script.src = 'games/quiet-arcade.v1.js';
+                    script.async = true;
+                    // Offline or blocked: picking the theme again tries again.
+                    script.onerror = () => { requested = false; script.remove(); };
+                    document.head.appendChild(script);
+                }
+                return {
+                    resize: request,
+                    draw(context, width, height, seconds, deltaSeconds) {
+                        if (!game && window.TimrArcade && window.arcadeHost) game = window.TimrArcade.mount(window.arcadeHost);
+                        if (game) {
+                            game.draw(context, width, height, deltaSeconds);
+                            return;
+                        }
+                        fillVerticalGradient(context, width, height, [[0, '#1f6f99'], [0.82, '#1f6f99'], [0.82, '#2f7d3b'], [1, '#5a4300']]);
+                    },
+                    game: () => game,
+                };
+            }
+
             function paintSnowyNight(context, width, height) {
                 fillVerticalGradient(context, width, height, [
                     [0, '#0e0a26'], [0.5, '#24306f'], [0.8, '#4c5aa8'], [0.8, '#cfd0ea'], [1, '#e4e2f8'],
@@ -2912,6 +3043,7 @@
                 frost: createScriptScene('frost', 'scenes/nineties-lights.v1.js', paintDarkRoom),
                 // Cozy Fireplace (source in scenes/src/). Key "snowfall" is already in the tally allowlist, so no migration.
                 snowfall: createScriptScene('snowfall', 'scenes/cozy-fireplace.v1.js', paintFireside),
+                arcade: createArcadeScene(),
             };
         })();
 
@@ -2934,9 +3066,11 @@
             // The canvas lives in the pop-out while it is open.
             const host = pipWindow || window;
             canvas.width = host.innerWidth;
-            canvas.height = host.innerHeight;
+            // In the pop-out, Dino Quest keeps its ground clear of the buttons.
+            const buttons = pipWindow && canvas.ownerDocument.body.classList.contains('arcade-on') ? 44 : 0;
+            canvas.height = host.innerHeight - buttons;
             initParticles();
-            if (reduceMotion.matches) paintStaticFrame();
+            if (holdsStill()) paintStaticFrame();
         }
         let resizeTimeout;
         window.addEventListener('resize', () => {
@@ -3457,13 +3591,19 @@
             animate();
         }
 
+        // Dino Quest is a game the teacher starts, so it still runs: it has its
+        // own calm version with no flashing (games/quiet-arcade.v1.js).
+        function holdsStill() {
+            return reduceMotion.matches && currentTheme !== 'arcade';
+        }
+
         function paintStaticFrame() {
             stopAnimation();
             for (let i = 0; i < WARMUP_FRAMES; i++) drawFrame();
         }
 
         function animate() {
-            if (reduceMotion.matches) {
+            if (holdsStill()) {
                 paintStaticFrame();
                 return;
             }
@@ -3473,7 +3613,7 @@
         }
 
         reduceMotion.addEventListener('change', () => {
-            if (reduceMotion.matches) paintStaticFrame();
+            if (holdsStill()) paintStaticFrame();
             else if (animationId === null) animate();
         });
 
@@ -3487,6 +3627,7 @@
             { v: 'sleigh',   label: '🛷 Santa\'s Sleigh', month: 11 },
             { v: 'frost',    label: '💡 90s Christmas Lights', month: 11 },
             { v: 'snowfall', label: '🔥 Cozy Fireplace', month: 11 },
+            { v: 'arcade',   label: '🦖 Dino Quest 🕹️', tally: 'lights' }, // counted as theme-lights: a spare name already in the allowlist (no migration)
             { v: 'space',    label: '🌌 Space Explorer' },
             { v: 'ocean',    label: '🌊 Deep Ocean' },
             { v: 'cyber',    label: '🟩 Cyber Matrix' },
@@ -3518,7 +3659,9 @@
             if (isSeasonalTheme(value) && !isSeasonalTheme(currentTheme)) {
                 savePref('classtimr-theme-standard', currentTheme);
             }
+            if (currentTheme === 'arcade' && value !== 'arcade') leaveArcade();
             currentTheme = value;
+            syncArcadeButton();
             savePref('classtimr-theme', currentTheme);
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             if (currentTheme === 'biolum') {
@@ -3532,7 +3675,8 @@
             initParticles();
             // The rAF loop is stopped under reduced motion, so a theme change
             // has to repaint itself.
-            if (reduceMotion.matches) paintStaticFrame();
+            if (holdsStill()) paintStaticFrame();
+            else if (animationId === null) animate();
         }
 
         function buildThemeMenu() {
@@ -3551,9 +3695,10 @@
                 }
                 item.addEventListener('click', () => {
                     applyTheme(t.v);
-                    countOncePerDay('theme-' + t.v);
+                    countOncePerDay('theme-' + (t.tally || t.v));
                     closeThemeMenu();
                     themeButton.focus();
+                    if (t.v === 'arcade') showArcadeIntro();
                 });
                 themeMenu.appendChild(item);
             });
@@ -5085,6 +5230,171 @@
         setNoiseLook(TimrNoise.resolveLook(noiseSettings.look, new Date(), isNoisePreview()));
         setInterval(refreshNoiseLooks, 60000);
         window.addEventListener('hashchange', refreshNoiseLooks);
+    </script>
+    <script>
+        // --- 8. QUIET ARCADE ---
+        // Dino Quest (Themes menu): what the game file needs from Timr. The
+        // game reads the timer and never changes it, except that Enter on its
+        // title presses Start. It hears the room only through the Voice bar's
+        // loudness. Shares globals with the scripts above.
+        const arcadeScoresButton = document.getElementById('btn-arcade-scores');
+        const arcadeDialog = document.getElementById('arcade-dialog');
+        const arcadeTeacher = document.getElementById('arcade-teacher');
+        const arcadeNewTeacher = document.getElementById('arcade-new-teacher');
+        const arcadeRows = document.getElementById('arcade-rows');
+        const arcadeClearButton = document.getElementById('arcade-clear');
+        const arcadeStatus = document.getElementById('arcade-status'); // the page's own is out of reach behind a dialog
+        let arcadeBody = null;         // the page body the game is laid out in: Timr's or the pop-out's
+        let arcadePlace = '';
+        let arcadeOpenedMic = false;
+
+        function currentArcade() {
+            return SEASONAL_SCENES.arcade.game();
+        }
+
+        // Where the digits go, in pixels. Nothing means the game is not on
+        // screen, so Timr's own layout comes back.
+        function placeArcade(spot) {
+            const body = canvas.ownerDocument.body;
+            const previous = arcadeBody;
+            if (previous && (!spot || previous !== body)) {
+                previous.classList.remove('arcade-on', 'arcade-no-digits', 'arcade-typing');
+                arcadeBody = null;
+                arcadePlace = '';
+            }
+            if (spot) {
+                const place = JSON.stringify(spot);
+                if (place === arcadePlace) return;
+                arcadePlace = place;
+                arcadeBody = body;
+                body.classList.add('arcade-on');
+                body.classList.toggle('arcade-no-digits', !spot.showDigits);
+                body.classList.toggle('arcade-typing', spot.screen === 'entry');
+                ['left', 'top', 'width', 'height', 'font'].forEach(name => body.style.setProperty('--arcade-' + name, spot[name] + 'px'));
+            }
+            // The pop-out's canvas is a little shorter while the game shows.
+            if (pipWindow && Boolean(previous) !== Boolean(arcadeBody)) {
+                resizeCanvas();
+                fitPopOutText();
+            }
+        }
+
+        window.arcadeHost = {
+            timer: () => ({
+                showing: !isStopwatchMode && !isClockMode && !isNoiseMode,
+                running: isRunning,
+                remainingMs,
+                initialSeconds: initialTime,
+                text: timeDisplay.textContent.trim(),
+                calm: reduceMotion.matches
+            }),
+            noise: () => (noiseBarOn && noiseMicOn() ? { level: noiseSmooth, red: noiseSettings.redAt } : null),
+            // The game is played by the room's quiet, so Start asks for the mic.
+            gameStarted() {
+                if (noiseMicOn()) return;
+                if (noiseBarOn) {
+                    startNoiseMic();
+                } else {
+                    arcadeOpenedMic = true;
+                    setNoiseBar(true);
+                }
+            },
+            // A blocked mic keeps its message up, so the teacher can see why the
+            // game wasn't ranked.
+            gameEnded() { if (noiseMicOn()) releaseArcadeMic(); },
+            start() { if (!isRunning) togglePlayPause(); },
+            announce,
+            place: placeArcade
+        };
+
+        // The mic the game turned on goes off when the game ends. A Voice bar
+        // the teacher turned on stays on.
+        function releaseArcadeMic() {
+            if (arcadeOpenedMic && noiseBarOn) setNoiseBar(false);
+            arcadeOpenedMic = false;
+        }
+
+        function leaveArcade() {
+            if (currentArcade()) currentArcade().leave();
+            releaseArcadeMic();
+        }
+        noiseBarButton.addEventListener('click', () => { arcadeOpenedMic = false; });
+
+        function syncArcadeButton() {
+            arcadeScoresButton.hidden = currentTheme !== 'arcade';
+        }
+
+        function setClearArmed(armed) {
+            arcadeClearButton.dataset.armed = String(armed);
+            arcadeClearButton.textContent = armed ? `Press again to clear ${arcadeTeacher.value}` : 'Clear scores';
+        }
+
+        function renderArcadeScores() {
+            const game = currentArcade();
+            arcadeTeacher.replaceChildren(...game.store.teachers.map(name => new Option(name, name, false, name === game.store.teacher)));
+            const rows = game.rows().map((row, index) => [index + 1, row.cls, row.ppm, row.date]);
+            if (!rows.length) rows.push(['No scores yet']);
+            arcadeRows.replaceChildren(...rows.map(cells => {
+                const line = document.createElement('tr');
+                cells.forEach(text => {
+                    const cell = document.createElement('td');
+                    cell.textContent = text;
+                    if (cells.length === 1) cell.colSpan = 4;
+                    line.append(cell);
+                });
+                return line;
+            }));
+            setClearArmed(false);
+        }
+
+        arcadeScoresButton.addEventListener('click', () => {
+            if (!currentArcade()) return;
+            renderArcadeScores();
+            arcadeDialog.showModal();
+        });
+        arcadeTeacher.addEventListener('change', () => {
+            currentArcade().pickTeacher(arcadeTeacher.value);
+            renderArcadeScores();
+        });
+        document.getElementById('arcade-add').addEventListener('submit', (e) => {
+            e.preventDefault();
+            currentArcade().pickTeacher(arcadeNewTeacher.value);
+            arcadeNewTeacher.value = '';
+            renderArcadeScores();
+        });
+        // Two presses, so one stray click can't clear a year of scores.
+        arcadeClearButton.addEventListener('click', () => {
+            if (arcadeClearButton.dataset.armed !== 'true') {
+                setClearArmed(true);
+                arcadeStatus.textContent = arcadeClearButton.textContent;
+                return;
+            }
+            currentArcade().clearScores();
+            renderArcadeScores();
+            arcadeStatus.textContent = `Scores cleared for ${arcadeTeacher.value}.`;
+        });
+        document.getElementById('arcade-done').addEventListener('click', () => arcadeDialog.close());
+
+        // The first pick explains that this theme is a game and uses the mic.
+        // Closing it, by Got it or Escape, is remembered in this browser; with
+        // storage blocked it still shows only once per visit.
+        const ARCADE_INTRO_KEY = 'classtimr-arcade-intro-seen';
+        const arcadeIntro = document.getElementById('arcade-intro');
+        let arcadeIntroSeen = false;
+        try { arcadeIntroSeen = localStorage.getItem(ARCADE_INTRO_KEY) === '1'; } catch (e) { /* storage blocked */ }
+
+        function showArcadeIntro() {
+            if (!arcadeIntroSeen) arcadeIntro.showModal();
+        }
+        arcadeIntro.addEventListener('close', () => {
+            arcadeIntroSeen = true;
+            savePref(ARCADE_INTRO_KEY, '1');
+        });
+        document.getElementById('arcade-intro-done').addEventListener('click', () => arcadeIntro.close());
+
+        // Space, R and F belong to a dialog while it is open, not the timer.
+        [arcadeDialog, arcadeIntro].forEach(dialog => dialog.addEventListener('keydown', (e) => e.stopPropagation()));
+        syncArcadeButton();
     </script>
     <script>
         // --- 7. WHAT'S NEW ---
