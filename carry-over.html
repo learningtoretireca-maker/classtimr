@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<title>Classhelpr</title>
+</head>
+<body>
+<script>
+    // Lives on the OLD address only (timr.classhelpr.com/carry-over) and is
+    // opened, hidden, by the same tool at its new address. A browser keeps
+    // saved work per address, so this is the only way the new one can get it.
+    // It answers one question from one website and changes nothing here.
+    //
+    // To reuse for another tool, change PREFIX: only keys starting with it are
+    // ever sent. Its nginx block also has to allow framing by classhelpr.com.
+    const PREFIX = 'classtimr';
+    const ASKER = 'https://classhelpr.com';
+
+    window.addEventListener('message', (event) => {
+        if (event.origin !== ASKER || event.source !== window.parent) return;
+        if (!event.data || event.data.type !== 'classhelpr-carry-over:ask') return;
+        const reply = { type: 'classhelpr-carry-over:answer', ok: false, items: {} };
+        try {
+            for (let index = 0; index < localStorage.length; index += 1) {
+                const key = localStorage.key(index);
+                if (key.startsWith(PREFIX)) reply.items[key] = localStorage.getItem(key);
+            }
+            reply.ok = true;
+        } catch (e) {
+            reply.items = {};
+        }
+        window.parent.postMessage(reply, ASKER);
+    });
+</script>
+</body>
+</html>

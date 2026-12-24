@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 
-const TITLE = "Timr — Free Full-Screen Classroom Timer (No Ads)";
-const URL = "https://timr.classhelpr.com/";
+const TITLE = "Timer — Free Full-Screen Classroom Timer (No Ads)";
+const URL = "https://classhelpr.com/timer";
 
 test.describe("search and share metadata", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
   });
 
   test("head carries title, description, canonical and share tags", async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe("search and share metadata", () => {
     expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toBe(URL);
     expect(await content('meta[property="og:title"]')).toBe(TITLE);
     expect(await content('meta[property="og:url"]')).toBe(URL);
-    expect(await content('meta[property="og:image"]')).toBe(`${URL}og.png`);
+    expect(await content('meta[property="og:image"]')).toBe(`${URL}/og.png`);
     expect(await content('meta[property="og:description"]')).toBeTruthy();
     expect(await content('meta[name="twitter:card"]')).toBe("summary_large_image");
   });

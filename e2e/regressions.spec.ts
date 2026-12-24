@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("review regressions", () => {
   test("#1 Space on the timer box starts the countdown exactly once", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.locator(".timer-box").focus();
     await page.keyboard.press("Space");
     await expect(page.locator("#icon-pause"), "pause icon showing => running").not.toHaveClass(/hidden/);
@@ -29,7 +29,7 @@ test.describe("review regressions", () => {
         return ci(id);
       };
     });
-    await page.goto("/");
+    await page.goto("/timer");
     const count = async () => page.evaluate(() => (window as any).__live.size);
     await page.getByRole("button", { name: "Clock" }).click();
     const afterFirst = await count();
@@ -39,7 +39,7 @@ test.describe("review regressions", () => {
   });
 
   test("#3 custom 0:00 is rejected with an error and leaves Reset intact", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.getByRole("button", { name: "Custom" }).click();
     await page.locator("#custom-min").fill("0");
     await page.locator("#custom-sec").fill("0");
@@ -54,7 +54,7 @@ test.describe("review regressions", () => {
   });
 
   test("#3b the error clears when the value is corrected", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.getByRole("button", { name: "Custom" }).click();
     await page.getByRole("button", { name: "Set Time" }).click(); // 20:00 default, valid
     // Closing the modal folds the island back to its pill; hover to reopen it.
@@ -70,7 +70,7 @@ test.describe("review regressions", () => {
   });
 
   test("#4 Enter on the modal Cancel button cancels", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.getByRole("button", { name: "Custom" }).click();
     await page.locator("#custom-min").fill("3");
     await page.locator("#custom-sec").fill("0");
@@ -83,7 +83,7 @@ test.describe("review regressions", () => {
   });
 
   test("#5 a preset on a stopped timer sets the time without starting it", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.getByRole("button", { name: "5 Min", exact: true }).click();
     await expect(page.locator("#time-display")).toHaveText("05:00");
     await expect(page.locator("#icon-pause"), "must still be stopped").toHaveClass(/hidden/);
@@ -92,7 +92,7 @@ test.describe("review regressions", () => {
   });
 
   test("#5b a preset on a running timer restarts it running", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.locator("#btn-play").click();
     await page.waitForTimeout(1200);
     await page.getByRole("button", { name: "5 Min", exact: true }).click();
@@ -102,7 +102,7 @@ test.describe("review regressions", () => {
   });
 
   test("#6 modifier keys do not trigger the shortcuts", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.getByRole("button", { name: "5 Min", exact: true }).click();
     await page.locator("#btn-play").click();
     await page.waitForTimeout(1500);
@@ -117,7 +117,7 @@ test.describe("review regressions", () => {
   });
 
   test("#7 the completion flash renders above the canvas", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     const overlay = page.locator("#flash-overlay");
     // Above the canvas (z-0), below the digits (z-10), and click-through.
     const style = await overlay.evaluate((el) => {
@@ -150,7 +150,7 @@ test.describe("review regressions", () => {
 
   test("#8 pause/resume does not hand back real time", async ({ page }) => {
     await page.clock.install();
-    await page.goto("/");
+    await page.goto("/timer");
     const play = page.locator("#btn-play");
     for (let i = 0; i < 5; i++) {
       await play.click({ force: true });
@@ -166,7 +166,7 @@ test.describe("review regressions", () => {
   });
 
   test("#11 the faded control bar is inert and not keyboard reachable", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.mouse.move(400, 200);
     await page.waitForTimeout(4200); // 3000ms fade + 700ms transition
     await expect(page.locator("#control-bar")).toHaveJSProperty("inert", true);
@@ -177,7 +177,7 @@ test.describe("review regressions", () => {
   });
 
   test("#11b Tab wakes the bar back up so it stays keyboard reachable", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.mouse.move(400, 200);
     await page.waitForTimeout(4200);
     await expect(page.locator("#control-bar")).toHaveJSProperty("inert", true);
@@ -204,7 +204,7 @@ test.describe("reduced motion", () => {
   });
 
   test("#10 the canvas loop stops and the zero pulse is disabled", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.waitForTimeout(500);
     expect(
       await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches),
@@ -233,7 +233,7 @@ test.describe("reduced motion", () => {
   });
 
   test("#7b no flash overlay under reduced motion", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     expect(
       await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)
     ).toBe(true);

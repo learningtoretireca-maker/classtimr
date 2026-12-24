@@ -1,0 +1,8 @@
+{
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/timer", "destination": "/index.html" },
+    { "source": "/timer/:file", "destination": "/:file" },
+    { "source": "/timer/:folder/:file", "destination": "/:folder/:file" }
+  ]
+}

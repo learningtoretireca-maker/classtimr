@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Timr — Free Full-Screen Classroom Timer (No Ads)</title>
+    <title>Timer — Free Full-Screen Classroom Timer (No Ads)</title>
     <meta name="description" content="A big, full-screen classroom timer your whole class can read from the back row. Countdown, stopwatch and clock. Free, no ads, no sign-up.">
-    <link rel="canonical" href="https://timr.classhelpr.com/">
+    <link rel="canonical" href="https://classhelpr.com/timer">
 
     <!-- Share cards. og.png is a static file in the repo root and has its own
          COPY line in the Dockerfile — leave that out and every share card
@@ -13,18 +13,18 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Classhelpr">
     <meta property="og:locale" content="en_CA">
-    <meta property="og:url" content="https://timr.classhelpr.com/">
-    <meta property="og:title" content="Timr — Free Full-Screen Classroom Timer (No Ads)">
+    <meta property="og:url" content="https://classhelpr.com/timer">
+    <meta property="og:title" content="Timer — Free Full-Screen Classroom Timer (No Ads)">
     <meta property="og:description" content="A big, full-screen classroom timer your whole class can read from the back row. Countdown, stopwatch and clock. Free, no ads, no sign-up.">
-    <meta property="og:image" content="https://timr.classhelpr.com/og.png">
+    <meta property="og:image" content="https://classhelpr.com/timer/og.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Timr counting down from 15:00 on the Space Explorer theme.">
+    <meta property="og:image:alt" content="Timer counting down from 15:00 on the Space Explorer theme.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Timr — Free Full-Screen Classroom Timer (No Ads)">
+    <meta name="twitter:title" content="Timer — Free Full-Screen Classroom Timer (No Ads)">
     <meta name="twitter:description" content="A big, full-screen classroom timer your whole class can read from the back row. Countdown, stopwatch and clock. Free, no ads, no sign-up.">
-    <meta name="twitter:image" content="https://timr.classhelpr.com/og.png">
-    <meta name="twitter:image:alt" content="Timr counting down from 15:00 on the Space Explorer theme.">
+    <meta name="twitter:image" content="https://classhelpr.com/timer/og.png">
+    <meta name="twitter:image:alt" content="Timer counting down from 15:00 on the Space Explorer theme.">
 
     <!-- Structured data. A JSON data block, not a script: the CSP never
          executes it, so it needs no hash or nonce. -->
@@ -32,8 +32,8 @@
     {
         "@context": "https://schema.org",
         "@type": "WebApplication",
-        "name": "Timr",
-        "url": "https://timr.classhelpr.com/",
+        "name": "Timer",
+        "url": "https://classhelpr.com/timer",
         "description": "A big, full-screen classroom timer your whole class can read from the back row. Countdown, stopwatch and clock. Free, no ads, no sign-up.",
         "applicationCategory": "EducationalApplication",
         "operatingSystem": "Any",
@@ -50,10 +50,13 @@
          The mark is the four-square Classhelpr logo, same geometry and palette
          as ClassMapr's SuiteMark, so the suite reads as one family in a tab
          strip. -->
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="/icon.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+    <link rel="icon" href="/timer/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="/timer/icon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/timer/apple-touch-icon.png">
     <meta name="theme-color" content="#111827">
+    <!-- Brings settings saved at timr.classhelpr.com, once. Here in the head so
+         it sees what was saved before anything below saves its own. -->
+    <script src="/timer/carry-over-reader.v1.js" data-from="https://timr.classhelpr.com" data-prefix="classtimr"></script>
     <style>
         /* Self-hosted fonts (offline-safe, no CDN) */
         @font-face {
@@ -61,14 +64,14 @@
             font-style: normal;
             font-weight: 400 600;
             font-display: swap;
-            src: url('fonts/inter-latin.woff2') format('woff2');
+            src: url('/timer/fonts/inter-latin.woff2') format('woff2');
         }
         @font-face {
             font-family: 'Share Tech Mono';
             font-style: normal;
             font-weight: 400;
             font-display: swap;
-            src: url('fonts/share-tech-mono-latin.woff2') format('woff2');
+            src: url('/timer/fonts/share-tech-mono-latin.woff2') format('woff2');
         }
         /* Fetched only when Dino Quest draws its first words. */
         @font-face {
@@ -76,7 +79,7 @@
             font-style: normal;
             font-weight: 400;
             font-display: swap;
-            src: url('fonts/press-start-2p-latin.woff2') format('woff2');
+            src: url('/timer/fonts/press-start-2p-latin.woff2') format('woff2');
         }
         /* Tailwind utility replacements */
         *, *::before, *::after { box-sizing: border-box; }
@@ -563,6 +566,32 @@
             .noise-status, .noise-seg, .noise-strip-status { transition: none; }
         }
 
+        /* The way back to Classhelpr and the footer, as on Scoreboard and
+           Grader (classhelpr repo: src/components/free-tools). Both go while
+           the timer runs and in full screen. */
+        .ft-back { position: fixed; top: 1rem; left: 1rem; z-index: 15; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0 1rem 0 0.85rem; border-radius: 999px; background: #fff; color: #201e1d; border: 1px solid rgba(32, 30, 29, 0.18); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); font-weight: 700; font-size: 1rem; line-height: 1; text-decoration: none; white-space: nowrap; }
+        .ft-back:hover { background: #f3f2f0; }
+        .ft-back svg { width: 20px; height: 20px; }
+        .ft-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.35rem; padding: 0 1rem; font-size: 0.8rem; line-height: 1.4; color: rgba(255, 255, 255, 0.75); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9), 0 0 6px rgba(0, 0, 0, 0.7); pointer-events: none; }
+        .ft-line { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 0.35rem; }
+        .ft-line + .ft-line::before { content: '·'; }
+        .ft-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; display: inline-flex; align-items: center; min-height: 44px; pointer-events: auto; }
+        .ft-link:hover { color: #fff; }
+        .ft-back:focus-visible, .ft-link:focus-visible { outline: 2px solid #a855f7; outline-offset: 2px; }
+        body.timer-running .ft-back, body.timer-running .ft-footer,
+        :fullscreen .ft-back, :fullscreen .ft-footer { display: none; }
+        @media (max-width: 1100px) {
+            .ft-back { padding: 0 0.85rem; }
+            .ft-back-word { display: none; }
+        }
+        @media (max-width: 760px) {
+            .ft-line + .ft-line::before { content: none; }
+        }
+
+        #carry-over-note { position: fixed; left: 50%; bottom: 3.5rem; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 1rem; width: max-content; max-width: calc(100vw - 2rem); padding: 0.75rem 1rem; background: #111827; border: 1px solid #374151; border-radius: 0.75rem; color: #fff; font-size: 0.875rem; line-height: 1.25rem; }
+        #carry-over-note[hidden] { display: none; }
+        #carry-over-done { padding: 0.5rem 1.25rem; border: none; border-radius: 0.75rem; background: #9333ea; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+
         /* What's new: a small card in the bottom-right corner, same panel
            and button look as the modals. Shown only while the island is
            open and nothing is running (section 7). */
@@ -603,11 +632,17 @@
 </head>
 <body class="text-white select-none">
 
-    <h1 class="sr-only">Timr — free full-screen classroom timer</h1>
+    <h1 class="sr-only">Timer — free full-screen classroom timer</h1>
     <div id="sr-status" class="sr-only" role="status" aria-live="polite"></div>
     <canvas id="bg-canvas" class="fixed inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
     <canvas id="noise-snow" aria-hidden="true"></canvas>
     <div id="flash-overlay" aria-hidden="true"></div>
+
+    <a class="ft-back" href="https://classhelpr.com/" aria-label="Classhelpr home" title="Back to Classhelpr">
+        <span aria-hidden="true">←</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="10.5" height="10.5" rx="4" fill="#7C5CFF"/><rect x="13.5" width="10.5" height="10.5" rx="4" fill="#3B82F6"/><rect y="13.5" width="10.5" height="10.5" rx="4" fill="#4E9E6A"/><rect x="13.5" y="13.5" width="10.5" height="10.5" rx="4" fill="#E8A93A"/></svg>
+        <span class="ft-back-word">Classhelpr</span>
+    </a>
 
     <div class="corner-buttons">
         <!-- Shown only where the browser can float a window (Chrome, Edge). -->
@@ -856,21 +891,33 @@
     <div id="privacy-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
         <div class="bg-gray-900 border border-gray-700 p-8 rounded-3xl shadow-2xl flex flex-col items-center transform scale-95 transition-transform duration-300 space-y-4" id="privacy-box" role="dialog" aria-modal="true" aria-labelledby="privacy-title" style="width: min(30rem, calc(100vw - 2rem)); max-height: calc(100vh - 2rem); overflow-y: auto">
             <h3 id="privacy-title" class="text-xl text-white font-semibold mb-2 tracking-wide">Privacy</h3>
-            <p class="text-sm text-gray-300"><strong class="font-semibold text-white">Daily tallies.</strong> Each day, Timr adds one to a tally in Classhelpr's database at Supabase, in Canada (Montreal), the first time a browser opens it. It does the same the first time that browser starts a timer or the stopwatch, shows the clock, turns on the voice meter or voice bar, picks a theme, goes full screen or pops the timer out, and when a countdown reaches zero. A tally is a date, the action and a number. It holds no name, no device details and nothing about who. No cookie is set for it. Your browser remembers the date it was last counted, so Timr counts each browser once per day, week and month. That date never leaves your browser.</p>
-            <p class="text-sm text-gray-300"><strong class="font-semibold text-white">The microphone's sound never leaves your computer.</strong> Timr listens in memory and never records, stores or sends it.</p>
+            <p class="text-sm text-gray-300"><strong class="font-semibold text-white">Daily tallies.</strong> Each day, Timer adds one to a tally in Classhelpr's database at Supabase, in Canada (Montreal), the first time a browser opens it. It does the same the first time that browser starts a timer or the stopwatch, shows the clock, turns on the voice meter or voice bar, picks a theme, goes full screen or pops the timer out, and when a countdown reaches zero. A tally is a date, the action and a number. It holds no name, no device details and nothing about who. No cookie is set for it. Your browser remembers the date it was last counted, so Timer counts each browser once per day, week and month. That date never leaves your browser.</p>
+            <p class="text-sm text-gray-300"><strong class="font-semibold text-white">The microphone's sound never leaves your computer.</strong> Timer listens in memory and never records, stores or sends it.</p>
             <p class="text-sm text-gray-300"><strong class="font-semibold text-white">Dino Quest scores.</strong> The class names, scores and teacher names you save stay in this browser. They are never sent.</p>
-            <p class="text-sm text-gray-300">Do Not Track and Global Privacy Control stop the tallies, and so does opening timr.classhelpr.com/?nocount=1.</p>
-            <p class="text-sm text-gray-300"><strong class="font-semibold text-white">New in Timr.</strong> When Timr gets something new, a small card says so. Your browser remembers the last one you closed with Got it, so it doesn't come back. That never leaves your browser.</p>
+            <p class="text-sm text-gray-300">Do Not Track and Global Privacy Control stop the tallies, and so does opening classhelpr.com/timer?nocount=1.</p>
+            <p class="text-sm text-gray-300"><strong class="font-semibold text-white">New in Timer.</strong> When Timer gets something new, a small card says so. Your browser remembers the last one you closed with Got it, so it doesn't come back. That never leaves your browser.</p>
             <div class="flex w-full mt-1">
                 <button id="privacy-done" type="button" class="flex-1 py-3 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold shadow-[0_0_15px_rgba(147,51,234,0.3)] transition">Done</button>
             </div>
         </div>
     </div>
 
+    <nav class="ft-footer" aria-label="More from Classhelpr">
+        <p class="ft-line"><strong>Also free from Classhelpr:</strong> <a class="ft-link" href="https://classhelpr.com/scoreboard">Scoreboard</a><span aria-hidden="true">·</span><a class="ft-link" href="https://classhelpr.com/grader">Grader</a><span aria-hidden="true">·</span><a class="ft-link" href="https://puzzles.classhelpr.com">Puzzles</a></p>
+        <p class="ft-line"><span>For planning:</span> <a class="ft-link" href="https://mapr.classhelpr.com">Seating Plan</a><span aria-hidden="true">·</span><a class="ft-link" href="https://planr.classhelpr.com">Year Plan</a></p>
+        <p class="ft-line"><span>Made by a teacher</span><span aria-hidden="true">·</span><a class="ft-link" href="https://classhelpr.com/">Classhelpr home</a></p>
+    </nav>
+
+    <!-- Shown only when settings from timr.classhelpr.com couldn't be fetched. -->
+    <div id="carry-over-note" role="status" hidden>
+        <span>If you've used Timer before, your saved settings didn't come over this time. They're safe, and Timer will try again next time you open it.</span>
+        <button id="carry-over-done" type="button">OK</button>
+    </div>
+
     <!-- What's new. Filled and shown from section 7; never a dialog, never
          takes focus. -->
     <section id="whats-new" aria-labelledby="whats-new-heading" hidden>
-        <h2 id="whats-new-heading">New in Timr</h2>
+        <h2 id="whats-new-heading">New in Timer</h2>
         <ul id="whats-new-list"></ul>
         <div class="whats-new-actions">
             <button id="whats-new-done" type="button">Got it</button>
@@ -1054,8 +1101,18 @@
             });
         }
 
+        // Nothing is counted until settings from the old address are in place:
+        // its usage note says what this browser was already counted for, and
+        // counting first would count it twice.
+        const carryOver = window.ClasshelprCarryOver || { settled: Promise.resolve(true) };
+        let carryOverSettled = false;
+
         // Count an action once per browser per day.
         function countOncePerDay(event) {
+            if (!carryOverSettled) {
+                carryOver.settled.then(() => countOncePerDay(event));
+                return;
+            }
             try {
                 if (!TIMR_EVENTS.includes(event) || !countingHere()) return;
                 const { day } = periodOf(new Date());
@@ -1134,9 +1191,21 @@
         window.TimrUsage = { periodOf, isoWeek, events: TIMR_EVENTS };
 
         // Before counting, so the visit that turns counting off isn't counted.
-        const usageChange = applyNoCountParam(location.search);
-        countActive();
-        if (usageChange) showUsageNotice(usageChange);
+        carryOver.settled.then(() => {
+            carryOverSettled = true;
+            const usageChange = applyNoCountParam(location.search);
+            countActive();
+            if (usageChange) showUsageNotice(usageChange);
+        });
+
+        // Settings arriving mid-countdown must not reload the board: they show
+        // on the next visit instead.
+        carryOver.mayReload = () => !isRunning && !document.fullscreenElement && !pipWindow;
+        carryOver.onFail = () => {
+            const note = document.getElementById('carry-over-note');
+            note.hidden = false;
+            document.getElementById('carry-over-done').addEventListener('click', () => { note.hidden = true; });
+        };
 
         // The Privacy modal, opened from the island. controlBar, mainEl and
         // scheduleCollapse belong to the next script; nothing here touches
@@ -1262,6 +1331,8 @@
             }
             label.textContent = text;
             dot.classList.toggle('is-running', isRunning);
+            // Hides the way back and the footer while the class is watching.
+            document.body.classList.toggle('timer-running', isRunning);
             updatePopOutControls();
         }
 
@@ -1278,7 +1349,7 @@
                 ? hours.toString().padStart(2, '0') + ':' + minutes.toString().padStart(2, '0') + ':' + seconds.toString().padStart(2, '0')
                 : minutes.toString().padStart(2, '0') + ':' + seconds.toString().padStart(2, '0');
             timeDisplay.textContent = formattedTime;
-            document.title = `${formattedTime} - Timr`;
+            document.title = `${formattedTime} - Timer`;
 
             if (!isStopwatchMode) {
                 if (timeRemaining <= 10 && timeRemaining > 0) {
@@ -1306,7 +1377,7 @@
             hours = hours % 12 || 12;
             const formattedTime = hours.toString().padStart(2, '0') + ':' + minutes + ':' + seconds;
             timeDisplay.textContent = formattedTime;
-            document.title = `${formattedTime} ${ampm} - Timr`;
+            document.title = `${formattedTime} ${ampm} - Timer`;
         }
 
         // Clears every trace of a finished countdown: the pulsing digits, the
@@ -1475,7 +1546,7 @@
             if (isNoiseMode) {
                 quickStart.classList.add('hidden');
                 playControls.style.display = 'none';
-                document.title = 'Voice level - Timr';
+                document.title = 'Voice level - Timer';
             } else if (isClockMode) {
                 quickStart.classList.add('hidden');
                 playControls.style.display = 'none';
@@ -1774,7 +1845,7 @@
                 .map(sheet => [...sheet.cssRules].map(rule => rule.cssText).join('\n'))
                 .join('\n');
             pipDoc.head.append(base, style);
-            pipDoc.title = 'Timr';
+            pipDoc.title = 'Timer';
             pipDoc.body.className = 'pop-out text-white select-none';
 
             const controls = pipDoc.createElement('div');
@@ -2982,7 +3053,7 @@
                     if (requested) return;
                     requested = true;
                     const script = document.createElement('script');
-                    script.src = 'games/quiet-arcade.v1.js';
+                    script.src = '/timer/games/quiet-arcade.v1.js';
                     script.async = true;
                     // Offline or blocked: picking the theme again tries again.
                     script.onerror = () => { requested = false; script.remove(); };
@@ -3034,15 +3105,15 @@
                 leaves: createLeavesScene(),
                 candles: createMidnightCandlesScene(),
                 // Northern Lights (source: scenes/src/northern-lights.js).
-                aurora: createScriptScene('aurora', 'scenes/northern-lights.v1.js', paintSnowyNight),
+                aurora: createScriptScene('aurora', '/timer/scenes/northern-lights.v1.js', paintSnowyNight),
                 // Elf Workshop, Santa's Sleigh and 90s Christmas Lights (sources in scenes/src/).
                 // Their keys are names already in the tally allowlist, so no migration:
                 // "window" is the Elf Workshop and "frost" is the 90s Christmas Lights.
-                window: createScriptScene('window', 'scenes/elf-workshop.v1.js', paintWarmWorkshop),
-                sleigh: createScriptScene('sleigh', 'scenes/santa-sleigh.v1.js', paintMoonlitVillage),
-                frost: createScriptScene('frost', 'scenes/nineties-lights.v1.js', paintDarkRoom),
+                window: createScriptScene('window', '/timer/scenes/elf-workshop.v1.js', paintWarmWorkshop),
+                sleigh: createScriptScene('sleigh', '/timer/scenes/santa-sleigh.v1.js', paintMoonlitVillage),
+                frost: createScriptScene('frost', '/timer/scenes/nineties-lights.v1.js', paintDarkRoom),
                 // Cozy Fireplace (source in scenes/src/). Key "snowfall" is already in the tally allowlist, so no migration.
-                snowfall: createScriptScene('snowfall', 'scenes/cozy-fireplace.v1.js', paintFireside),
+                snowfall: createScriptScene('snowfall', '/timer/scenes/cozy-fireplace.v1.js', paintFireside),
                 arcade: createArcadeScene(),
             };
         })();
@@ -4696,7 +4767,7 @@
             const chosenIsPlugged = inputs.some(device => device.deviceId === noiseSettings.micId);
             noiseMicSelect.value = chosenIsPlugged ? noiseSettings.micId : '';
             if (!inputs.length) noiseMicHint.textContent = 'Turn the mic on once to see your microphones here.';
-            else if (noiseSettings.micId && !chosenIsPlugged) noiseMicHint.textContent = "Your chosen mic isn't plugged in, so Timr is using the default.";
+            else if (noiseSettings.micId && !chosenIsPlugged) noiseMicHint.textContent = "Your chosen mic isn't plugged in, so Timer is using the default.";
             else noiseMicHint.textContent = '';
         }
 
@@ -4824,7 +4895,7 @@
                 hideNoiseModal(noiseCalibrateModal, noiseCalibrateBox);
                 const range = TimrNoise.tunedRange(noiseSettings.baseline, voiceSamples, noiseSettings.yellowAt, NOISE_LIMITS.range);
                 if (range === null) {
-                    setNoiseNote("Quiet level saved, but Timr couldn't hear voices clearly above it, so the sensitivity is unchanged. Try again while the class talks, or move the mic closer.", true);
+                    setNoiseNote("Quiet level saved, but Timer couldn't hear voices clearly above it, so the sensitivity is unchanged. Try again while the class talks, or move the mic closer.", true);
                     announce('Voices not heard clearly. Sensitivity unchanged.');
                     return;
                 }
@@ -5244,7 +5315,7 @@
         const arcadeRows = document.getElementById('arcade-rows');
         const arcadeClearButton = document.getElementById('arcade-clear');
         const arcadeStatus = document.getElementById('arcade-status'); // the page's own is out of reach behind a dialog
-        let arcadeBody = null;         // the page body the game is laid out in: Timr's or the pop-out's
+        let arcadeBody = null;         // the page body the game is laid out in: Timer's or the pop-out's
         let arcadePlace = '';
         let arcadeOpenedMic = false;
 
@@ -5444,7 +5515,7 @@
                 {
                     id: '2026-10-23-voice-level',
                     title: 'Voice level',
-                    body: 'Press Voice level, next to Themes, to show how loud the room is as bars, a face or a seasonal picture. Press Use mic to start; Timr never records or sends the sound.'
+                    body: 'Press Voice level, next to Themes, to show how loud the room is as bars, a face or a seasonal picture. Press Use mic to start; Timer never records or sends the sound.'
                 },
                 {
                     id: '2026-10-23-voice-bar',

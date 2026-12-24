@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("ClassTimr smoke tests", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
   });
 
   test("timer display shows default 15:00", async ({ page }) => {

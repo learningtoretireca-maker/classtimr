@@ -10,7 +10,7 @@ async function visitAsReturningTeacher(page: Page) {
   await page.addInitScript(() => {
     localStorage.setItem("classtimr-theme", "space");
   });
-  await page.goto("/");
+  await page.goto("/timer");
 }
 
 async function newestEntryId(page: Page): Promise<string> {
@@ -22,7 +22,7 @@ test.describe("What's new card", () => {
     await visitAsReturningTeacher(page);
     const card = page.locator("#whats-new");
     await expect(card).toBeVisible();
-    await expect(card.getByRole("heading", { name: "New in Timr" })).toBeVisible();
+    await expect(card.getByRole("heading", { name: "New in Timer" })).toBeVisible();
     await expect(card.locator("li")).toHaveCount(3);
     await expect(card.getByRole("button", { name: "Got it" })).toBeVisible();
     // Never takes focus from the page.
@@ -42,7 +42,7 @@ test.describe("What's new card", () => {
   });
 
   test("a first-time visitor sees nothing and the list is marked seen", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.locator("#island").hover();
     await expect(page.locator("#control-bar")).toBeVisible();
     await expect(page.locator("#whats-new")).toBeHidden();
@@ -74,7 +74,7 @@ test.describe("What's new card", () => {
   });
 
   test("shows nothing when the browser can't remember a dismissal", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     const decision = await page.evaluate(() => {
       const whatsNew = (window as any).TimrWhatsNew;
       return whatsNew.decide({ entries: whatsNew.ENTRIES, seenId: null, hasUsedTimr: true, canPersist: false });
@@ -83,7 +83,7 @@ test.describe("What's new card", () => {
   });
 
   test("entries use date-led ids, newest first, no repeats", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     const { ids, pattern } = await page.evaluate(() => {
       const whatsNew = (window as any).TimrWhatsNew;
       return { ids: whatsNew.ENTRIES.map((entry: { id: string }) => entry.id), pattern: whatsNew.ENTRY_ID_PATTERN.source };

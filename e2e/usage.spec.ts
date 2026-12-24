@@ -8,7 +8,7 @@ import { join } from "path";
 
 const SUPABASE = "https://wngamnvtotzuyiohtakc.supabase.co";
 const RPC = `${SUPABASE}/rest/v1/rpc/bump_suite_usage`;
-const COUNTING = "/?countlocal=1";
+const COUNTING = "/timer?countlocal=1";
 
 interface Tally {
   body: Record<string, unknown>;
@@ -250,7 +250,7 @@ test.describe("Daily tallies: noted only once counted", () => {
 test.describe("Daily tallies: when nothing is sent", () => {
   test("localhost without the dev flag sends nothing", async ({ page }) => {
     const tallies = await recordTallies(page);
-    await page.goto("/");
+    await page.goto("/timer");
     await startTimer(page);
     await settle(page);
     expect(tallies).toHaveLength(0);
@@ -339,7 +339,7 @@ test.describe("Daily tallies: when nothing is sent", () => {
 
 test.describe("Daily tallies: lists and calendar", () => {
   test("the event list matches the migration's allowlist and covers every theme", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     const { events: pageEvents, themes } = await page.evaluate(() => ({
       events: (window as any).TimrUsage.events as string[],
       // THEMES is a top-level const in the main script, out of TypeScript's sight.
@@ -365,7 +365,7 @@ test.describe("Daily tallies: lists and calendar", () => {
   });
 
   test("days are Edmonton days and weeks are ISO weeks starting Monday", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     const periods = await page.evaluate(() => {
       const usage = (window as any).TimrUsage;
       return {
@@ -438,7 +438,7 @@ test.describe("Content-Security-Policy", () => {
 
 test.describe("Privacy modal", () => {
   test("opens from the island, names Supabase and Canada, and closes with Escape", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await page.locator("#island").hover();
     await page.locator("#btn-privacy").click();
     const modal = page.locator("#privacy-box");

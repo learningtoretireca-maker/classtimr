@@ -23,7 +23,7 @@ async function openNoiseWithTone(page: Page, gain: number) {
       return destination.stream;
     };
   }, gain);
-  await page.goto("/");
+  await page.goto("/timer");
   await page.locator("#island").hover();
   await page.locator("#btn-mode-noise").click();
   await page.locator("#island").hover();
@@ -213,7 +213,7 @@ async function stubTone(page: Page, gain: number) {
 
 test("the noise bar shows a live meter under the countdown", async ({ page }) => {
   await stubTone(page, 0.5); // loud
-  await page.goto("/");
+  await page.goto("/timer");
   await page.locator("#island").hover();
   await page.locator("#btn-noise-bar").click();
   await expect(page.locator("#btn-noise-bar")).toHaveAttribute("aria-pressed", "true");
@@ -230,7 +230,7 @@ test("the noise bar shows a live meter under the countdown", async ({ page }) =>
 
 test("the noise bar keeps listening across Timer, Stopwatch, Clock and Noise", async ({ page }) => {
   await stubTone(page, 0.001);
-  await page.goto("/");
+  await page.goto("/timer");
   await page.locator("#island").hover();
   await page.locator("#btn-noise-bar").click();
   await expect.poll(() => page.evaluate(() => (window as any).TimrNoise.isMicOn())).toBe(true);
@@ -250,7 +250,7 @@ test("the noise bar keeps listening across Timer, Stopwatch, Clock and Noise", a
 
 test("turning the mic off in Noise mode also takes the noise bar down", async ({ page }) => {
   await stubTone(page, 0.001);
-  await page.goto("/");
+  await page.goto("/timer");
   await page.locator("#island").hover();
   await page.locator("#btn-noise-bar").click();
   await expect.poll(() => page.evaluate(() => (window as any).TimrNoise.isMicOn())).toBe(true);
@@ -304,7 +304,7 @@ async function stubTwoMics(page: Page, allowed: boolean) {
 }
 
 async function openSettingsInVoiceLevel(page: Page) {
-  await page.goto("/");
+  await page.goto("/timer");
   await page.locator("#island").hover();
   await page.locator("#btn-mode-noise").click();
   await page.locator("#island").hover();
@@ -321,7 +321,7 @@ test("before the mic is allowed, the picker offers only the computer default", a
 
 test("picking a mic lists real inputs only, switches to it live, and is remembered", async ({ page }) => {
   await stubTwoMics(page, true);
-  await page.goto("/");
+  await page.goto("/timer");
   await page.locator("#island").hover();
   await page.locator("#btn-mode-noise").click();
   await page.locator("#island").hover();

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("ClassTimr interactions", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
   });
 
   test("clicking a preset changes the timer display", async ({ page }) => {

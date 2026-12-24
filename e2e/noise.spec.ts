@@ -13,7 +13,7 @@ async function openNoise(page: Page) {
 
 test.describe("Noise mode maths", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
   });
 
   test("dB maps onto the 0-100 scale and clamps at both ends", async ({ page }) => {
@@ -280,7 +280,7 @@ test.describe("Noise mode screen", () => {
   });
 
   test("the mic is never requested on load or on entering Noise mode", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await openNoise(page);
     await expect(page.locator("#noise-note")).toContainText("Demo classroom");
     expect(await page.evaluate(() => (window as any).__micRequests)).toBe(0);
@@ -291,7 +291,7 @@ test.describe("Noise mode screen", () => {
   });
 
   test("the noise bar never shows the demo, and explains a blocked mic", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await expect(page.locator("#btn-noise-bar")).toBeVisible();
     await expect(page.locator("#noise-strip")).toBeHidden();
     await page.locator("#btn-noise-bar").click();
@@ -303,7 +303,7 @@ test.describe("Noise mode screen", () => {
   });
 
   test("modes you're not in dim but stay clickable; Noise never dims", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     const dimmed = () => page.evaluate(() =>
       ["timer", "stopwatch", "clock", "noise"].filter((mode) =>
         document.getElementById(`btn-mode-${mode}`)!.classList.contains("mode-dimmed")));
@@ -319,14 +319,14 @@ test.describe("Noise mode screen", () => {
   });
 
   test("the Noise bar button hides in Noise mode", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await openNoise(page);
     await expect(page.locator("#btn-noise-bar")).toBeHidden();
     await expect(page.locator("#btn-noise-mic")).toBeVisible();
   });
 
   test("Noise replaces the timer, and leaving brings it back", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await openNoise(page);
     await expect(page.locator("#noise-stage")).toBeVisible();
     await expect(page.locator(".timer-box")).toBeHidden();
@@ -342,7 +342,7 @@ test.describe("Noise mode screen", () => {
   });
 
   test("Space does not start a hidden timer in Noise mode", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await openNoise(page);
     await page.locator("body").click({ position: { x: 20, y: 400 } });
     await page.keyboard.press("Space");
@@ -353,7 +353,7 @@ test.describe("Noise mode screen", () => {
   });
 
   test("settings open in a modal, keep five points between yellow and red, and close on Escape", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/timer");
     await openNoise(page);
     await page.locator("#island").hover();
     await page.locator("#btn-noise-settings").click();
@@ -374,14 +374,14 @@ test.describe("Noise mode screen", () => {
 
   test("the look picker hides Tree and Snowman in October, and #preview shows them", async ({ page }) => {
     await page.clock.setFixedTime(new Date(2026, 9, 23, 10, 0));
-    await page.goto("/");
+    await page.goto("/timer");
     await openNoise(page);
     await page.locator("#island").hover();
     await page.locator("#noise-look-button").click();
     await expect(page.locator("#noise-look-menu button")).toHaveText(["Bars", "Face"]);
     await page.keyboard.press("Escape");
 
-    await page.goto("/#preview");
+    await page.goto("/timer#preview");
     await openNoise(page);
     await page.locator("#island").hover();
     await page.locator("#noise-look-button").click();
@@ -396,7 +396,7 @@ test.describe("Noise mode screen", () => {
     await page.addInitScript(() => {
       localStorage.setItem("classtimr-noise", JSON.stringify({ look: "tree" }));
     });
-    await page.goto("/");
+    await page.goto("/timer");
     await openNoise(page);
     await expect(page.locator("#noise-meter")).toBeVisible();
     await expect(page.locator("#noise-tree")).toBeHidden();

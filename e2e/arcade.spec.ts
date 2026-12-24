@@ -36,7 +36,7 @@ async function openTimr(page: Page, options: { gain?: number; theme?: string; sa
     },
     { toneGain: gain, startTheme: theme, scores: saved, key: SCORES }
   );
-  await page.goto("/");
+  await page.goto("/timer");
 }
 
 const game = (page: Page) =>
