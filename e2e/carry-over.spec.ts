@@ -192,3 +192,47 @@ test("another website learns nothing from the carry-over page", async ({ context
     expect(heard).toEqual([]);
   }
 });
+
+const MOVED_NOTE = "classhelpr-moved-note:classtimr";
+
+/** A browser whose things came over before this visit, on a day in January 2027. */
+async function returningVisitor(context: BrowserContext, page: Page, day = "2027-01-15T10:00:00") {
+  await serveBothAddresses(context);
+  await page.clock.setFixedTime(new Date(day));
+  await saveAt(page, `${NEW}/nothing-here`, { [STATE]: "done" });
+  await page.goto(`${NEW}/timer`);
+}
+
+test("a returning browser is told the old link is ending, until Got it", async ({ context, page }) => {
+  await returningVisitor(context, page);
+  const note = page.locator("#moved-note");
+  await expect(note).toContainText("Still using timr.classhelpr.com? That link stops working after January 31, 2027.");
+  await note.getByRole("button", { name: "Got it" }).click();
+  await expect(note).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#island").first()).toBeVisible();
+  await expect(note).toBeHidden();
+});
+
+test("the note is gone once the old link is", async ({ context, page }) => {
+  await returningVisitor(context, page, "2027-02-01T08:00:00");
+  await expect(page.locator("#island").first()).toBeVisible();
+  await expect(page.locator("#moved-note")).toBeHidden();
+});
+
+test("a browser arriving now has just seen the notice, so never gets the note", async ({ context, page }) => {
+  await serveBothAddresses(context);
+  await page.clock.setFixedTime(new Date("2027-01-15T10:00:00"));
+  await page.goto(`${NEW}/timer`);
+  await isDone(page);
+  await page.reload();
+  expect(await saved(page, MOVED_NOTE)).toBe("seen");
+  await expect(page.locator("#moved-note")).toBeHidden();
+});
+
+test("the note steps aside while the timer runs", async ({ context, page }) => {
+  await returningVisitor(context, page);
+  await expect(page.locator("#moved-note")).toBeVisible();
+  await page.keyboard.press("Space");
+  await expect(page.locator("#moved-note")).toBeHidden();
+});

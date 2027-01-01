@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassTimr has moved</title>
+<!-- Every page at the old address shows this until it's turned off after
+     January 31, 2027 (Tom 2027-01-01). -->
+<link rel="canonical" href="https://classhelpr.com/timer">
+<style>
+  @font-face { font-family: Archivo; font-weight: 800; src: url(/moved/archivo-latin-800-normal.woff2) format("woff2"); }
+  @font-face { font-family: Atkinson; font-weight: 400; src: url(/moved/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
+  @font-face { font-family: Atkinson; font-weight: 700; src: url(/moved/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 20px; background: #F7F6F3; color: #1B1A22; font: 17px/1.5 Atkinson, system-ui, sans-serif; }
+  main { width: 100%; max-width: 500px; padding: clamp(22px, 6vw, 32px); background: #fff; border: 1px solid #D7D4CC; border-radius: 18px; }
+  .brand { display: flex; align-items: center; gap: 9px; margin: 0 0 20px; font-weight: 700; }
+  h1 { margin: 0; font: 800 clamp(25px, 6vw, 29px)/1.15 Archivo, system-ui, sans-serif; }
+  p { margin: 12px 0 0; }
+  .go { display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 22px; border-radius: 12px; background: #1B1A22; color: #fff; font-size: 18px; font-weight: 700; text-decoration: none; }
+  .go:focus-visible { outline: 3px solid #7350FF; outline-offset: 3px; }
+  .address { color: #5F5C57; font-size: 16px; text-align: center; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect width="10" height="10" rx="3" fill="#7350FF"/><rect x="12" width="10" height="10" rx="3" fill="#2F7DF6"/><rect y="12" width="10" height="10" rx="3" fill="#4C9A6A"/><rect x="12" y="12" width="10" height="10" rx="3" fill="#E9A93C"/></svg>Classhelpr</div>
+  <h1>ClassTimr has moved. Please update your bookmark.</h1>
+  <p>This link stops working after <strong>January 31, 2027</strong>.</p>
+  <p>Your saved settings come with you.</p>
+  <a class="go" id="go" href="https://classhelpr.com/timer">Go to Timer</a>
+  <p class="address">New address: <strong>classhelpr.com/timer</strong></p>
+</main>
+<script>
+  // Keeps whatever followed the ? in the link they opened.
+  document.getElementById('go').search = location.search;
+</script>
+</body>
+</html>

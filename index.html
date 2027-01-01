@@ -588,9 +588,9 @@
             .ft-line + .ft-line::before { content: none; }
         }
 
-        #carry-over-note { position: fixed; left: 50%; bottom: 3.5rem; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 1rem; width: max-content; max-width: calc(100vw - 2rem); padding: 0.75rem 1rem; background: #111827; border: 1px solid #374151; border-radius: 0.75rem; color: #fff; font-size: 0.875rem; line-height: 1.25rem; }
-        #carry-over-note[hidden] { display: none; }
-        #carry-over-done { padding: 0.5rem 1.25rem; border: none; border-radius: 0.75rem; background: #9333ea; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+        #carry-over-note, #moved-note { position: fixed; left: 50%; bottom: 3.5rem; transform: translateX(-50%); z-index: 45; display: flex; align-items: center; gap: 1rem; width: max-content; max-width: calc(100vw - 2rem); padding: 0.75rem 1rem; background: #111827; border: 1px solid #374151; border-radius: 0.75rem; color: #fff; font-size: 0.875rem; line-height: 1.25rem; }
+        #carry-over-note[hidden], #moved-note[hidden] { display: none; }
+        #carry-over-done, #moved-note-done { flex: none; padding: 0.5rem 1.25rem; border: none; border-radius: 0.75rem; background: #9333ea; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
 
         /* What's new: a small card in the bottom-right corner, same panel
            and button look as the modals. Shown only while the island is
@@ -914,6 +914,13 @@
         <button id="carry-over-done" type="button">OK</button>
     </div>
 
+    <!-- For browsers that remember the old address's forward and so never see
+         its "we've moved" page. Gone after January 31, 2027. -->
+    <div id="moved-note" role="status" hidden>
+        <span><strong>Still using timr.classhelpr.com?</strong> That link stops working after January 31, 2027. Please bookmark this page instead.</span>
+        <button id="moved-note-done" type="button">Got it</button>
+    </div>
+
     <!-- What's new. Filled and shown from section 7; never a dialog, never
          takes focus. -->
     <section id="whats-new" aria-labelledby="whats-new-heading" hidden>
@@ -1206,6 +1213,16 @@
             note.hidden = false;
             document.getElementById('carry-over-done').addEventListener('click', () => { note.hidden = true; });
         };
+
+        // The note about the old address. Only a browser that had already moved
+        // before this visit can need it: one arriving now has just seen the
+        // notice there, or never used it. Read here, before the carry-over runs.
+        const MOVED_NOTE_KEY = 'classhelpr-moved-note:classtimr';
+        let movedNoteWanted = false;
+        try {
+            if (localStorage.getItem('classhelpr-carry-over:classtimr') !== 'done') localStorage.setItem(MOVED_NOTE_KEY, 'seen');
+            movedNoteWanted = localStorage.getItem(MOVED_NOTE_KEY) !== 'seen' && new Date() < new Date(2027, 1, 1);
+        } catch (e) { /* Storage is blocked: Got it couldn't be remembered, so never show it. */ }
 
         // The Privacy modal, opened from the island. controlBar, mainEl and
         // scheduleCollapse belong to the next script; nothing here touches
@@ -5599,10 +5616,22 @@
             return true;
         }
 
+        // Never over a running board, and one card at a time.
+        const movedNote = document.getElementById('moved-note');
+        function syncMovedNote() {
+            const shouldHide = !movedNoteWanted || isRunning || noiseMicOn() || Boolean(document.fullscreenElement) || !whatsNewCard.hidden;
+            if (movedNote.hidden !== shouldHide) movedNote.hidden = shouldHide;
+        }
+        document.getElementById('moved-note-done').addEventListener('click', () => {
+            movedNoteWanted = false;
+            try { localStorage.setItem(MOVED_NOTE_KEY, 'seen'); } catch (e) { /* closed for this visit */ }
+            syncMovedNote();
+        });
+
         function syncWhatsNew() {
             const shouldShow = whatsNewMayShow();
-            if (whatsNewCard.hidden === !shouldShow) return;
-            whatsNewCard.hidden = !shouldShow;
+            if (whatsNewCard.hidden !== !shouldShow) whatsNewCard.hidden = !shouldShow;
+            syncMovedNote();
         }
 
         // collapseIsland asks this before folding the controls away, so the

@@ -13,6 +13,8 @@ COPY index.html /usr/share/nginx/html/timer/index.html
 # at that old address, so it sits outside the web root.
 COPY carry-over-reader.v1.js /usr/share/nginx/html/timer/carry-over-reader.v1.js
 COPY carry-over.html /usr/share/nginx/carry-over/carry-over.html
+# The "we've moved" notice, also only at the old address.
+COPY moved/ /usr/share/nginx/carry-over/moved/
 COPY fonts/ /usr/share/nginx/html/timer/fonts/
 # 3D theme files (three.js scenes), fetched only when a teacher picks the theme.
 # Only the built file ships; scenes/src/ is the source and stays out.
