@@ -2,7 +2,8 @@
 // The other half is carry-over.html, on the old address.
 //
 // Load it in <head>, not deferred, ahead of anything that saves:
-//   <script src="…/carry-over-reader.v1.js" data-from="https://old.address" data-prefix="tool"></script>
+//   <script src="…/carry-over-reader.v2.js" data-from="https://old.address" data-prefix="tool" data-ends="2027-02-01T00:00:00-07:00"></script>
+// From data-ends on, the old address is gone and is never asked.
 // A tool can then use window.ClasshelprCarryOver:
 //   settled   a promise: true once saved things are in place, false if they
 //             couldn't be fetched. Hold anything that must not run twice for it.
@@ -19,6 +20,7 @@
     const script = document.currentScript;
     const from = script.dataset.from;
     const prefix = script.dataset.prefix;
+    const hasEnded = Date.now() >= Date.parse(script.dataset.ends);
     // Outside the prefix, so it is never mistaken for something saved.
     const stateKey = `classhelpr-carry-over:${prefix}`;
 
@@ -47,7 +49,7 @@
     let savedBefore;
     try {
         const state = localStorage.getItem(stateKey);
-        if (location.origin !== NEW_ADDRESS || window.top !== window || state === 'done') {
+        if (hasEnded || location.origin !== NEW_ADDRESS || window.top !== window || state === 'done') {
             settle(true);
             return;
         }

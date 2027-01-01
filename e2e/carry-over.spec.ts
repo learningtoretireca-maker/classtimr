@@ -17,7 +17,7 @@ const TYPES: Record<string, string> = { js: "text/javascript", html: "text/html"
 
 type Site = { counted: string[]; asks: () => number };
 
-async function serveBothAddresses(context: BrowserContext, options: { oldIsDown?: () => boolean } = {}): Promise<Site> {
+async function serveBothAddresses(context: BrowserContext, options: { oldIsDown?: () => boolean; realEnd?: boolean } = {}): Promise<Site> {
   const counted: string[] = [];
   let asks = 0;
   await context.route(`${NEW}/**`, (route) => {
@@ -25,7 +25,7 @@ async function serveBothAddresses(context: BrowserContext, options: { oldIsDown?
     const file = path === "/timer" ? "index.html" : path.replace(/^\/timer\//, "");
     try {
       return route.fulfill({
-        body: read(file),
+        body: file === "index.html" && !options.realEnd ? read(file).toString().replace(ENDS, 'data-ends="2099-01-01"') : read(file),
         contentType: TYPES[file.split(".").pop()!],
         headers: { "Content-Security-Policy": policyIn("security-headers.conf") },
       });
@@ -68,6 +68,9 @@ async function saved(page: Page, key: string) {
     return readNow(page, key);
   }
 }
+// The day the old address ends is real in the page; most tests here are about
+// before it, whatever day they run on.
+const ENDS = 'data-ends="2027-02-01T00:00:00-07:00"';
 const STATE = "classhelpr-carry-over:classtimr";
 const isDone = (page: Page) =>
   expect.poll(() => saved(page, STATE).catch(() => null), { timeout: 12000 }).toBe("done");
@@ -235,4 +238,22 @@ test("the note steps aside while the timer runs", async ({ context, page }) => {
   await expect(page.locator("#moved-note")).toBeVisible();
   await page.keyboard.press("Space");
   await expect(page.locator("#moved-note")).toBeHidden();
+});
+
+test("the old address is asked until the last minute of January 31, and never after", async ({ browser }) => {
+  for (const [moment, asks] of [["2027-01-31T23:59:00-07:00", 1], ["2027-02-01T00:00:00-07:00", 0]] as const) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const site = await serveBothAddresses(context, { realEnd: true });
+    await page.clock.setFixedTime(new Date(moment));
+    await saveAt(page, `${OLD}/saved`, { "classtimr-theme": "koi" });
+    await page.goto(`${NEW}/timer`);
+    await expect(page.locator("#island").first()).toBeVisible();
+    if (asks) await isDone(page);
+    else await page.waitForTimeout(500);
+    expect(site.asks()).toBe(asks);
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await expect(page.locator("#carry-over-note:visible")).toHaveCount(0);
+    await context.close();
+  }
 });

@@ -11,7 +11,7 @@ COPY security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY index.html /usr/share/nginx/html/timer/index.html
 # Brings saved settings from timr.classhelpr.com. carry-over.html is served only
 # at that old address, so it sits outside the web root.
-COPY carry-over-reader.v1.js /usr/share/nginx/html/timer/carry-over-reader.v1.js
+COPY carry-over-reader.v2.js /usr/share/nginx/html/timer/carry-over-reader.v2.js
 COPY carry-over.html /usr/share/nginx/carry-over/carry-over.html
 # The "we've moved" notice, also only at the old address.
 COPY moved/ /usr/share/nginx/carry-over/moved/
