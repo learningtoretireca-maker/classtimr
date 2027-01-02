@@ -628,7 +628,25 @@
         @media (prefers-reduced-motion: reduce) {
             #whats-new { animation: whats-new-fade 150ms ease-out; }
         }
+        /* Moving between Classhelpr's tools (Tom 2027-01-01: a 0.05 s fade). Each tool
+           is its own app, so the browser does the fade, and only when both pages ask
+           for it. What's the same on both, like the top bar, doesn't appear to move.
+           Keep the length the same in every tool. */
+        @media (prefers-reduced-motion: no-preference) {
+          @view-transition {
+            navigation: auto;
+          }
+        }
+        ::view-transition-group(*),
+        ::view-transition-old(*),
+        ::view-transition-new(*) {
+          animation-duration: 50ms;
+          animation-timing-function: ease-out;
+        }
     </style>
+    <!-- Fetches Seating Plan while someone points at its link, so it opens sooner. Fetch only, never run early.
+         Browsers without this ignore it. -->
+    <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/seating-plan"},"eagerness":"moderate"}]}</script>
 </head>
 <body class="text-white select-none">
 
